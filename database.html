@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Example of Supabase Fetch API</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 20px;
+        line-height: 1.6;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 12px;
+        text-align: left;
+      }
+      th {
+        background-color: #f4f4f4;
+      }
+      button {
+        padding: 10px 20px;
+        cursor: pointer;
+        background: #3ecf8e;
+        color: white;
+        border: none;
+        border-radius: 4px;
+      }
+      button:hover {
+        background: #36b87d;
+      }
+      #status {
+        margin-top: 10px;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Get Supabase data</h2>
+    <button onclick="fetchData()">Get the data</button>
+    <div id="status"></div>
+
+    <table id="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Email</th>
+          <th>Comment</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+
+    <script>
+      const SUPABASE_URL = 'https://nynzqvazavclibaicymd.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_2r8EkDOZhv_XdFK-OfRX-g_mvRCOAc-';
+      const TABLE_NAME = 'comment';
+      async function fetchData() {
+        const statusEl = document.getElementById('status');
+        const tableBody = document.getElementById('table-body');
+
+        statusEl.innerText = 'Loading...';
+        tableBody.innerHTML = '';
+
+        try {
+          const response = await fetch(
+            `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?select=name,age,email,comment`,
+            {
+              method: 'GET',
+              headers: {
+                apikey: SUPABASE_KEY,
+                Authorization: `Bearer ${SUPABASE_KEY}`,
+                'Content-Type': 'application/json',
+              },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error(`HTTP Error! Error Code: ${response.status}`);
+          }
+
+          const data = await response.json();
+
+          if (data.length === 0) {
+            statusEl.innerText = 'The data is empty. (Check the RLS setting)';
+            return;
+          }
+
+          data.forEach((item) => {
+            const row = `
+                        <tr>
+                            <td>${item.name || '-'}</td>
+                            <td>${item.age || '-'}</td>
+                            <td>${item.email || '-'}</td>
+                            <td>${item.comment || '-'}</td>
+                        </tr>
+                    `;
+            tableBody.innerHTML += row;
+          });
+
+          statusEl.innerText = `Successfully retrieved ${data.length} data.`;
+        } catch (error) {
+          console.error('Fetch error:', error);
+          statusEl.innerText = 'Error occurred: ' + error.message;
+        }
+      }
+    </script>
+  </body>
+</html>
